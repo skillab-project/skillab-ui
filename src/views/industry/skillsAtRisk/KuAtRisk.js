@@ -113,10 +113,10 @@ function KuRiskSection({ config, organization, repoName }) {
     const formatPercent = (value) => {
         const percent = value * 100;
 
-        if (percent === 0) return "0.00%";
-        if (Math.abs(percent) < 0.01) return percent.toExponential(2) + "%"; // very small
-        if (Math.abs(percent) < 0.1) return percent.toFixed(4) + "%"; // small but not tiny
-        return percent.toFixed(2) + "%"; // normal
+        if (percent === 0) return "0%";
+        // Positive but too small for 3 decimals: show it's non-zero
+        if (percent > 0 && percent < 0.001) return "<0.001%";
+        return percent.toFixed(3) + "%";
     };
 
 
@@ -357,7 +357,7 @@ function KuRiskSection({ config, organization, repoName }) {
             <Col md="12" xl="6">
                 <Card>
                     <CardHeader>
-                        <CardTitle tag="h6">KU Risk — {config.title}</CardTitle>
+                        <CardTitle tag="h5">KU Risk — {config.title}</CardTitle>
                         <small className="text-muted">
                             For each Knowledge Unit: how many employees hold it, how much of the project's knowledge it represents (Impact), and how likely that knowledge is to be lost if those employees leave (Risk, 0–100%).
                         </small>
@@ -434,7 +434,7 @@ function KuRiskSection({ config, organization, repoName }) {
             <Col md="12" xl="6">
                 <Card>
                     <CardHeader>
-                        <CardTitle tag="h6">Employee Impact@Loss — {config.title}</CardTitle>
+                        <CardTitle tag="h5">Employee Impact@Loss — {config.title}</CardTitle>
                         <small className="text-muted">
                             How much of the project's knowledge depends on each employee, averaged over the KUs they contribute to (0–100%).
                         </small>
@@ -545,7 +545,7 @@ function KuRiskSection({ config, organization, repoName }) {
             <Col>
                 <Card>
                     <CardHeader>
-                        <CardTitle tag="h6">KU Risk — {config.title}</CardTitle>
+                        <CardTitle tag="h5">KU Risk — {config.title}</CardTitle>
                         <small className="text-muted">
                             Knowledge Units ranked from highest to lowest risk of being lost; only KUs with a risk above zero are shown. Hover a bar for the KU's description.
                         </small>
@@ -567,16 +567,15 @@ function KuRiskSection({ config, organization, repoName }) {
                                     interval={0}
                                 />
                                 <YAxis
-                                    scale="log"
-                                    domain={["auto", "auto"]}
-                                    tickFormatter={(val) => val.toExponential(1)}
+                                    domain={[0, "auto"]}
+                                    tickFormatter={(val) => formatPercent(val)}
                                 />
                                 <Tooltip
                                     cursor={{ fill: "rgba(0,0,0,0.04)" }}
                                     content={
                                         <KuRiskTooltip
                                             config={config}
-                                            valueFormatter={(value) => `${value.toExponential(2)}%`}
+                                            valueFormatter={(value) => formatPercent(value)}
                                         />
                                     }
                                 />
