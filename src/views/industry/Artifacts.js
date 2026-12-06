@@ -86,12 +86,15 @@ function Artifacts() {
             organization: organization,
             description: '',
             comments: ''});
+        // Back to "create" mode: the form was cleared, so a further save must not
+        // reuse the repository that was just updated.
+        setSelectedRepoForEdit(null);
         getRepos();
     };
 
     const handleUpdate = async () => {
         try {
-          const response = await axios.put(process.env.REACT_APP_API_URL_KU+`/repos/${formData.repo_name}`, {
+          const response = await axios.put(process.env.REACT_APP_API_URL_KU+`/repos/${encodeURIComponent(selectedRepoForEdit.name)}`, {
             url: formData.url,
             organization: formData.organization,
             description: formData.description,
@@ -190,7 +193,7 @@ function Artifacts() {
                                         <li
                                             key={repo.name}
                                             className={`flex items-center justify-between p-4 border border-gray-200 rounded-lg shadow-sm ${
-                                            repo.name === (selectedRepoForEdit?.repo_name || '') ? 'bg-blue-100' : 'bg-white'
+                                            repo.name === (selectedRepoForEdit?.name || '') ? 'bg-blue-100' : 'bg-white'
                                             }`}
                                         >
                                             <div style={{display:"flex", alignItems:"center",justifyContent:"space-between" }}>
