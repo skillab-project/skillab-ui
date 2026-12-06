@@ -13,7 +13,11 @@ const Heatmap = ({
   kuDescriptions = KU_DESCRIPTIONS,
   normalizeKu = normalizeKuId,
   kuOrder = null, // optional explicit KU order (e.g. the Eclipse taxonomy)
+  minFiles = 5,    // repository profile: KU must appear in at least 5 files…
+  minShare = 0.01, // …and in at least 1% of the repository's files
 }) => {
+  const [showAll, setShowAll] = React.useState(false);
+
   // Most active contributors first (by total KU count)
   const authorTotals = {};
   analysisResults.forEach((result) => {
@@ -35,9 +39,25 @@ const Heatmap = ({
       return numA - numB;
     });
 
+  // Repository-specific KU profile: hide KUs that are marginal in this repository
+  const filesPerKu = {};
+  const allFiles = new Set();
+  analysisResults.forEach((r) => {
+    allFiles.add(r.filename);
+    Object.entries(r.detected_kus || {}).forEach(([ku, v]) => {
+      if (Number(v) === 1) (filesPerKu[ku] = filesPerKu[ku] || new Set()).add(r.filename);
+    });
+  });
+  const inProfile = (ku) => {
+    const n = filesPerKu[ku] ? filesPerKu[ku].size : 0;
+    return n >= minFiles && n / Math.max(allFiles.size, 1) >= minShare;
+  };
+  const visibleKus = showAll ? kus : kus.filter(inProfile);
+  const hiddenCount = kus.length - visibleKus.length;
+
   // Build multiple series (one per developer) but with a single color scale
   const series = authors.map((author) => {
-    const data = kus.map((ku) => {
+    const data = visibleKus.map((ku) => {
       const kuCount = analysisResults
         .filter((result) => result.author === author)
         .reduce((acc, result) => acc + (Number((result.detected_kus || {})[ku]) || 0), 0);
@@ -48,7 +68,7 @@ const Heatmap = ({
 
   // Get min and max KU counts across all developers for consistent coloring
   const allKuCounts = series.flatMap((s) => s.data.map((d) => d.y));
-  const maxKuCount = Math.max(...allKuCounts);
+  const maxKuCount = allKuCounts.length ? Math.max(...allKuCounts) : 0;
   const step = Math.max(Math.floor(maxKuCount / 4), 1);
 
   // Fixed row height so many contributors stay readable; the chart grows instead of squeezing rows.
@@ -86,7 +106,19 @@ const Heatmap = ({
     stroke: { width: 0.1 },
     dataLabels: { enabled: false },
     // With many rows the KU labels go on top so they are visible without scrolling to the bottom
-    xaxis: { type: "category", categories: kus, position: manyAuthors ? "top" : "bottom" },
+    xaxis: {
+      type: "category",
+      categories: visibleKus,
+      position: manyAuthors ? "top" : "bottom",
+      tickPlacement: "on",
+      labels: {
+        rotate: -90,
+        rotateAlways: true,
+        hideOverlappingLabels: false,
+        trim: false,
+        style: { fontSize: "11px" },
+      },
+    },
     yaxis: {
       labels: {
         maxWidth: 220,
@@ -96,7 +128,7 @@ const Heatmap = ({
     },
     tooltip: {
       custom: ({ series, seriesIndex, dataPointIndex, w }) => {
-        const ku = kus[dataPointIndex];
+        const ku = visibleKus[dataPointIndex];
         const key = normalizeKu(ku);
         const name = kuNames[key] || ku;
         const title = name && name !== ku ? `${ku} – ${name}` : ku;
@@ -125,6 +157,9 @@ const Heatmap = ({
             <div style="color: #555; margin-bottom: 8px; font-size: 12px; white-space: normal; word-wrap: break-word;">
               ${description}
             </div>
+            <div style="color: #999; font-size: 11px; font-style: italic; margin-bottom: 6px;">
+              Count = file versions by this author whose code uses this technology.
+            </div>
             <div style="color: #888; font-size: 12px;">
               <strong>Author:</strong> ${author}
             </div>
@@ -139,7 +174,19 @@ const Heatmap = ({
 
   return (
     <div>
-      <ReactApexChart options={options} series={[...series].reverse()} type="heatmap" height={chartHeight} />
+      {hiddenCount > 0 || showAll ? (
+        <button className="btn btn-sm btn-link" onClick={() => setShowAll(!showAll)}>
+          {showAll ? "Show repository profile only" : `Show all KUs (${hiddenCount} hidden)`}
+        </button>
+      ) : null}
+      {visibleKus.length === 0 ? (
+        <p className="text-muted my-3">
+          No KUs meet the repository profile threshold (at least {minFiles} files and {Math.round(minShare * 100)}% of the repository's files).
+          {kus.length > 0 ? ' Use "Show all KUs" to see every detected KU.' : ""}
+        </p>
+      ) : (
+        <ReactApexChart options={options} series={[...series].reverse()} type="heatmap" height={chartHeight} />
+      )}
     </div>
   );
 };

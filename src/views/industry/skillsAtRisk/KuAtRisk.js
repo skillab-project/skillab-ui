@@ -95,7 +95,7 @@ const authHeaders = () => ({
 
 // Risk tables + chart for ONE detector (Java K1–K28 or Eclipse detector17).
 // repoName empty → organization-level risk; otherwise risk for that single project.
-function KuRiskSection({ config, organization, repoName }) {
+function KuRiskSection({ config, organization, repoName, activeSince }) {
     const [kuRisk, setkuRisk] = useState([]);
     const [loading, setLoading] = useState(true);
     const [errorMessage, setErrorMessage] = useState("");
@@ -129,7 +129,7 @@ function KuRiskSection({ config, organization, repoName }) {
             setErrorMessage("");
             setCurrentPage(1);
             const [kuRes, empRes] = await Promise.allSettled([
-                axios.get(process.env.REACT_APP_API_URL_KU + config.kuRiskPath(organization, repoName), authHeaders()),
+                axios.get(process.env.REACT_APP_API_URL_KU + config.kuRiskPath(organization, repoName, activeSince), authHeaders()),
                 axios.get(process.env.REACT_APP_API_URL_KU + config.employeeRiskPath(organization, repoName), authHeaders()),
             ]);
             if (cancelled) return;
@@ -156,7 +156,7 @@ function KuRiskSection({ config, organization, repoName }) {
         load();
         return () => { cancelled = true; };
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [organization, config.key, repoName]);
+    }, [organization, config.key, repoName, activeSince]);
 
     // Sort handler for Employee Risk table
     const handleSort = (key) => {
@@ -602,6 +602,8 @@ function KuAtRisk() {
     const [reposLoading, setReposLoading] = useState(false);
     const [reposError, setReposError] = useState("");
     const [selectedRepo, setSelectedRepo] = useState("");
+    // Reference date: count only contributors active since then ("" → all contributors)
+    const [activeSince, setActiveSince] = useState("");
 
     useEffect(() => {
         const fetchOrganization = async () => {
@@ -688,6 +690,27 @@ function KuAtRisk() {
                             </div>
                         )}
 
+                        <div className="mt-3 text-left" style={{ width: "100%", maxWidth: "360px" }}>
+                            <label htmlFor="activeSince" className="mb-1">
+                                <small>Count only contributors active since</small>
+                            </label>
+                            <Input
+                                id="activeSince"
+                                type="date"
+                                value={activeSince}
+                                max={new Date().toISOString().slice(0, 10)}
+                                onChange={(e) => setActiveSince(e.target.value)}
+                            />
+                            <small className="text-muted d-block mt-1 text-center">
+                                Applies to the KU Risk only; Employee Impact@Loss always covers all contributors.
+                            </small>
+                            {activeSince && (
+                                <Button color="link" size="sm" className="p-0 mt-1" onClick={() => setActiveSince("")}>
+                                    Clear date (all contributors)
+                                </Button>
+                            )}
+                        </div>
+
                         <small className="text-muted mt-2">
                             {scope === "organization"
                                 ? "Knowledge loss risk across all of the organization's analyzed projects."
@@ -708,6 +731,7 @@ function KuAtRisk() {
                         config={config}
                         organization={organization}
                         repoName={repoName}
+                        activeSince={activeSince}
                     />
                 ))
             ) : (

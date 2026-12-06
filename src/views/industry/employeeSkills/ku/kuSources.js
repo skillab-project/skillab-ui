@@ -12,6 +12,8 @@ import {
 const enc = encodeURIComponent;
 // Optional "&repo_name=..." suffix for the risk endpoints (omitted → whole organization)
 const repoParam = (repoName) => (repoName ? `&repo_name=${enc(repoName)}` : "");
+// Reference date for the KU risk: count only contributors active since then
+const sinceParam = (activeSince) => (activeSince ? `&active_since=${enc(activeSince)}` : "");
 
 export const KU_SOURCES = {
     java: {
@@ -22,7 +24,7 @@ export const KU_SOURCES = {
         usesCommits: true,
         resultsPath: (repoName) => `/analyzedb?repo_name=${enc(repoName)}`,
         orgSkillsPath: () => `/organizationskills`,
-        kuRiskPath: (organization, repoName) => `/ku_risk?organization=${enc(organization || "")}${repoParam(repoName)}`,
+        kuRiskPath: (organization, repoName, activeSince) => `/ku_risk?organization=${enc(organization || "")}${repoParam(repoName)}${sinceParam(activeSince)}`,
         employeeRiskPath: (organization, repoName) => `/impact_at_loss?organization=${enc(organization || "")}${repoParam(repoName)}`,
         commitLimit: { default: "30", min: 1, max: null },
         kuNames: KU_NAMES,
@@ -33,12 +35,12 @@ export const KU_SOURCES = {
     eclipse: {
         key: "eclipse",
         title: "Eclipse Detected KUs",
-        subtitle: "Eclipse Knowledge Units (MQTT, EMF, Xtext, Eclipse RCP, ...) detected in the repository's commit history.",
+        subtitle: "Eclipse Knowledge Units (MQTT, EMF, Xtext, Eclipse RCP, ...) detected in the repository's commit history. A KU indicates that a contributor has changed code that uses a technology, not that they develop the technology itself.",
         usesCommits: false,
         startPath: (repoName) => `/detector17/analyze/${enc(repoName)}`,
         resultsPath: (repoName) => `/detector17/results/${enc(repoName)}`,
         orgSkillsPath: () => `/detector17/organizationskills`,
-        kuRiskPath: (organization, repoName) => `/detector17/ku_risk?organization=${enc(organization || "")}${repoParam(repoName)}`,
+        kuRiskPath: (organization, repoName, activeSince) => `/detector17/ku_risk?organization=${enc(organization || "")}${repoParam(repoName)}${sinceParam(activeSince)}`,
         // Impact@Loss per employee (replaces the delta-based /detector17/employee_risk)
         employeeRiskPath: (organization, repoName) => `/detector17/impact_at_loss?organization=${enc(organization || "")}${repoParam(repoName)}`,
         // Backend accepts commit_limit >= 1; empty → full git history

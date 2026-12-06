@@ -240,11 +240,14 @@ function KnowleageUnits() {
                 },
             })
             .then((res) => {
-                const sortedRepos = res.data.sort(
-                    (a, b) => new Date(b.created_at) - new Date(a.created_at)
+                // Most active projects first (recent commits, then contributors, then name)
+                const sortedRepos = [...res.data].sort(
+                    (a, b) =>
+                        (b.recent_commits ?? 0) - (a.recent_commits ?? 0) ||
+                        (b.contributors ?? 0) - (a.contributors ?? 0) ||
+                        a.name.localeCompare(b.name)
                 );
-                console.log("sorted repos:", sortedRepos);
-                setRepos(res.data);
+                setRepos(sortedRepos);
             })
             .catch((error) => {
                 console.error("Failed to load repositories:", error);

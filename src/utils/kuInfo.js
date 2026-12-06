@@ -83,7 +83,7 @@ export const getKuLabel = (rawId) => {
 export const getKuDescription = (rawId) => KU_DESCRIPTIONS[normalizeKuId(rawId)] || "";
 
 // ─────────────────────────────────────────────────────────────────────────
-// Eclipse / IoT taxonomy (KU-Detection "detector17" model, 17 KUs).
+// Eclipse / IoT taxonomy (KU-Detection "detector17" model, 31 KUs).
 // These ids are textual (e.g. "MQTT", "IEC_61499") so they must NOT go through
 // normalizeKuId, which would turn "IEC_61499" into "K61499".
 // ─────────────────────────────────────────────────────────────────────────
@@ -105,6 +105,20 @@ export const ECLIPSE_KU_IDS = [
     "Matter_Thread",
     "IEC_61499",
     "CMake",
+    "Digital_Twin_Modelling",
+    "Asset_Administration_Shell",
+    "Semantic_Interoperability",
+    "OSGi",
+    "CoAP_LwM2M",
+    "W3C_WoT",
+    "Containerization",
+    "Orchestration",
+    "BPMN_Workflow",
+    "TinyML_Edge_AI",
+    "Spring_Framework",
+    "Identity_Management",
+    "Frontend_UI_GWT",
+    "GEF_Classic",
 ];
 
 export const ECLIPSE_KU_NAMES = {
@@ -125,6 +139,20 @@ export const ECLIPSE_KU_NAMES = {
     "Matter_Thread":  "Matter / Thread",
     "IEC_61499":      "IEC 61499",
     "CMake":          "CMake",
+    "Digital_Twin_Modelling":     "Digital Twin Modelling",
+    "Asset_Administration_Shell": "Asset Administration Shell (AAS)",
+    "Semantic_Interoperability":  "Semantic Interoperability",
+    "OSGi":                       "OSGi",
+    "CoAP_LwM2M":                 "CoAP / LwM2M",
+    "W3C_WoT":                    "W3C Web of Things",
+    "Containerization":           "Containerization (Docker)",
+    "Orchestration":              "Orchestration (Kubernetes)",
+    "BPMN_Workflow":              "BPMN & Workflow Engines",
+    "TinyML_Edge_AI":             "TinyML & Edge AI",
+    "Spring_Framework":           "Spring Framework",
+    "Identity_Management":        "Identity & Access Management",
+    "Frontend_UI_GWT":            "Frontend UI (GWT)",
+    "GEF_Classic":                "GEF Classic (Graphical Editing Framework)",
 };
 
 export const ECLIPSE_KU_DESCRIPTIONS = {
@@ -145,4 +173,18 @@ export const ECLIPSE_KU_DESCRIPTIONS = {
     "Matter_Thread":  "Smart-home connectivity with the Matter standard and the Thread mesh network protocol: commissioning, clusters and device interoperability.",
     "IEC_61499":      "Distributed industrial automation with IEC 61499 (e.g., Eclipse 4diac): function blocks, applications, event/data connections and device mapping.",
     "CMake":          "Configuring and building native projects with CMake: CMakeLists, targets, dependencies, toolchains and cross-compilation.",
+    "Digital_Twin_Modelling":     "Modelling digital twins of physical assets (e.g., Eclipse Ditto, Eclipse BaSyx, DTDL): twin state, properties, features and synchronization with devices.",
+    "Asset_Administration_Shell": "Industry 4.0 Asset Administration Shells (e.g., Eclipse BaSyx, AAS4J, FA³ST): shells, submodels, submodel elements and AAS repositories/registries.",
+    "Semantic_Interoperability":  "Semantic data models and linked data (e.g., RDF, OWL, JSON-LD, ECLASS, IEC 61360): ontologies, vocabularies and semantic annotation of data.",
+    "OSGi":                       "Modular Java with OSGi (e.g., Equinox, Felix): bundles, services, declarative services, lifecycle and dependency management.",
+    "CoAP_LwM2M":                 "Constrained-device protocols CoAP and LwM2M (e.g., Eclipse Californium, Leshan, Wakaama): resources, observe, device management objects.",
+    "W3C_WoT":                    "W3C Web of Things (e.g., Eclipse Thingweb node-wot): Thing Descriptions, properties, actions, events and protocol bindings.",
+    "Containerization":           "Packaging and running software in containers: Dockerfiles, images, Docker Compose and container-based testing (e.g., Testcontainers).",
+    "Orchestration":              "Deploying and operating containers with Kubernetes/OpenShift: manifests, Helm charts, deployments, services and Kubernetes clients.",
+    "BPMN_Workflow":              "Business process modelling and workflow engines (e.g., Camunda, Flowable): BPMN models, process execution, tasks and service integration.",
+    "TinyML_Edge_AI":             "Machine learning on constrained and edge devices (e.g., TensorFlow Lite Micro, Edge Impulse): model deployment, inference and quantized models.",
+    "Spring_Framework":           "Java applications with Spring Framework / Spring Boot: dependency injection, configuration, web, data and security modules.",
+    "Identity_Management":        "Identity and access management (e.g., Keycloak, OAuth2/OIDC, JWT): authentication, authorization, tokens, realms and clients.",
+    "Frontend_UI_GWT":            "Web user interfaces with Google Web Toolkit (GWT): widgets, UI binders, client-server RPC and Java-to-JavaScript compilation.",
+    "GEF_Classic":                "Graphical editors with the Eclipse Graphical Editing Framework (GEF Classic, Draw2d, Zest): edit parts, edit policies, figures, palettes and commands.",
 };

@@ -29,6 +29,18 @@ import {
 // Define constants for easier management
 const API_URL = process.env.REACT_APP_API_URL_OCCUPATIONAL_DEMAND_FORECASTER + "/forecast";
 const OCCUPATIONS = [
+  "accommodation_manager",
+  "Accountants",
+  "Accounting_and_bookkeeping_clerks",
+  "accounting_assistant",
+  "Accounting_associate_professionals",
+  "acoustical_engineer",
+  "Advertising_and_marketing_professionals",
+  "architect",
+  "Civil_engineers",
+  "wood_and_construction_materials_distribution_manager",
+  "youth_offending_team_worker",
+  "youth_programme_director",
   "Applications programmers",
   "Software developers",
   "Systems analysts",
